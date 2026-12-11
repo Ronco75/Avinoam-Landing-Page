@@ -130,9 +130,17 @@
         email: formData.get('email')
       };
 
+      formStatus.textContent = '';
+      formStatus.className = 'form-status';
+
+      // Abort if the form service hangs, so the button never spins forever
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
       try {
         const response = await fetch('https://formsubmit.co/ajax/avinoamhattal18@gmail.com', {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             _subject: 'ליד חדש מהאתר',
@@ -164,12 +172,23 @@
         }
 
       } catch (error) {
-        // Error handling
-        formStatus.textContent = 'אירעה שגיאה. נא לנסות שוב או ליצור קשר בוואטסאפ.';
+        // Error handling: keep the lead by offering WhatsApp with the details pre-filled
+        const waText = `שלום אבינעם, ניסיתי לשלוח פנייה דרך האתר:\nשם: ${data.name}\nטלפון: ${data.phone}` +
+          (data.email ? `\nאימייל: ${data.email}` : '');
+        const waLink = document.createElement('a');
+        waLink.href = `https://wa.me/972556669912?text=${encodeURIComponent(waText)}`;
+        waLink.target = '_blank';
+        waLink.rel = 'noopener';
+        waLink.textContent = 'שליחת הפרטים בוואטסאפ';
+        formStatus.textContent = error.name === 'AbortError'
+          ? 'השליחה מתעכבת. אפשר לנסות שוב, או לשלוח את הפרטים ישירות: '
+          : 'אירעה שגיאה בשליחה. אפשר לנסות שוב, או לשלוח את הפרטים ישירות: ';
+        formStatus.appendChild(waLink);
         formStatus.className = 'form-status error';
 
         console.error('Form submission error:', error);
       } finally {
+        clearTimeout(timeoutId);
         // Reset loading state
         submitBtn.classList.remove('loading');
         submitBtn.disabled = false;
