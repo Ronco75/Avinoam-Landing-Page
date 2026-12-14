@@ -2044,9 +2044,17 @@ html:not(.js-motion) .story__block--after { order: 3; }
 
 .contact__title {
   margin: 0.75rem 0 1.5rem;
-  font-size: clamp(3.4rem, 9vw, 7.5rem);
+  /* Longer heading text, so a smaller scale than the other section titles */
+  font-size: clamp(2.2rem, 5.4vw, 4.6rem);
+  line-height: 1.15;
   font-weight: 800;
   color: var(--cream);
+}
+
+/* Keep "(30 דקות)" on one line, also after SplitText wraps the words */
+.contact__title-nowrap {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .contact__lead {
