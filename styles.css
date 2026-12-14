@@ -2051,6 +2051,12 @@ html:not(.js-motion) .story__block--after { order: 3; }
   color: var(--cream);
 }
 
+/* Keep "(30 דקות)" on one line, also after SplitText wraps the words */
+.contact__title-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .contact__lead {
   max-width: 38ch;
   margin-bottom: 2rem;
